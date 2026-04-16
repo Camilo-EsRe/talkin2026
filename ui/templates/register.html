@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talkin 2026 - Registro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background: #f5f6f8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 20px 0;
+        }
+
+        /* Decorative elements */
+        .bg-shape {
+            position: absolute;
+            opacity: 0.08;
+            filter: blur(40px);
+            animation: float 8s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        .bg-shape.top { top: -50px; left: -50px; width: 300px; }
+        .bg-shape.bottom { bottom: -60px; right: -60px; width: 350px; }
+
+        .bg-line {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            opacity: 0.1;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Card */
+        .container {
+            background: #ffffff;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 450px; /* Un poco más ancho para los campos de registro */
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            text-align: center;
+            animation: fadeUp 0.8s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            width: 140px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            text-align: left;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .input-group label {
+            font-size: 12px;
+            color: #666;
+            display: block;
+            margin-bottom: 5px;
+            padding-left: 5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+            outline: none;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .input-group input:focus {
+            border-color: #ff8a65;
+            box-shadow: 0 0 0 3px rgba(255,138,101,0.15);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #ff4fa3, #ff8a65, #ffd54f, #8bc34a);
+            color: #fff;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            font-size: 15px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .flash-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ffcdd2;
+        }
+
+        .login-link {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #ff8a65;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover { opacity: 0.8; }
+
+        @media(max-width: 480px) {
+            .container { padding: 30px 20px; width: 90%; }
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<img src="{{ url_for('static', filename='GRAFICO1_RELLENO.JPG') }}" class="bg-shape top">
+<img src="{{ url_for('static', filename='GRAFICO1.JPG') }}" class="bg-shape bottom">
+<img src="{{ url_for('static', filename='GRAFICO2.JPG') }}" class="bg-line">
+
+<div class="container">
+    <img src="{{ url_for('static', filename='LOGO_TALKIN.JPG') }}" class="logo" alt="Talkin 2026">
+    
+    <h2>Crea tu cuenta</h2>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="flash-message">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="/register">
+        <div class="form-grid">
+            <div class="input-group">
+                <label>Nombres</label>
+                <input type="text" name="nombres" placeholder="Ej. Juan" required>
+            </div>
+
+            <div class="input-group">
+                <label>Apellidos</label>
+                <input type="text" name="apellidos" placeholder="Ej. Pérez" required>
+            </div>
+
+            <div class="input-group">
+                <label>Teléfono</label>
+                <input type="tel" name="telefono" placeholder="300 000 0000" required>
+            </div>
+
+            <div class="input-group">
+                <label>Correo electrónico</label>
+                <input type="email" name="correo" placeholder="tu@email.com" required>
+            </div>
+
+            <div class="input-group">
+                <label>Contraseña</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+
+            <div class="input-group">
+                <label>Confirmar clave</label>
+                <input type="password" name="confirm_password" placeholder="••••••••" required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn">Registrarse ahora</button>
+    </form>
+
+    <div class="login-link">
+        ¿Ya tienes cuenta? <a href="/">Inicia sesión</a>
+    </div>
+</div>
+
+</body>
+</html>

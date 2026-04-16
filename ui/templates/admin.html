@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Control Central | TalkIn 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #ff4fa3, #ff8a65, #ffd54f, #8bc34a);
+            --dark: #1a1c1e;
+            --bg: #f4f7f6;
+            --accent: #ff8a65;
+        }
+
+        body { background: var(--bg); font-family: 'Inter', sans-serif; padding: 40px; color: var(--dark); }
+        .admin-container { max-width: 1100px; margin: 0 auto; }
+
+        /* 🔥 ALERTAS */
+        .alert-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .alert {
+            padding: 12px 18px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            color: #ef4444;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .alert.success { background: #22c55e; }
+        .alert.error { background: #ef4444; }
+        .alert.warning { background: #f59e0b; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .action-card {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #eee;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        .action-card h2 { font-size: 1.2rem; margin-bottom: 20px; font-weight: 800; }
+        .form-grid { display: grid; grid-template-columns: 2fr 1fr 1.5fr; gap: 15px; }
+
+        input { padding: 12px; border-radius: 12px; border: 1px solid #ddd; outline: none; font-weight: 600; }
+
+        .btn { border: none; padding: 12px; border-radius: 12px; color: white; font-weight: 800; cursor: pointer; transition: 0.3s; }
+        .btn-add { background: #8bc34a; }
+        .btn-sub { background: #ff4f4f; }
+        .btn-redeem { background: var(--dark); width: 100%; }
+
+        .btn:hover { opacity: 0.8; transform: translateY(-2px); }
+
+        .table-card {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            border: 1px solid #eee;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            margin-bottom: 30px;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; color: #141414; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px; border-bottom: 2px solid #f0f0f0; }
+        td { padding: 15px; border-bottom: 1px solid #f9f9f9; font-size: 0.9rem; }
+
+        .pts-badge { background: var(--dark); color: white; padding: 4px 10px; border-radius: 50px; font-weight: 700; }
+        .status { font-weight: 700; font-size: 0.75rem; }
+        .text-success { color: #2e7d32; }
+
+        .stock-badge {
+            background: #eee;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.8rem;
+        }
+
+        .low-stock { background: #ffebee; color: #c62828; }
+
+        .id-number {
+            font-family: 'Courier New', Courier, monospace;
+            background: #f0f2f5;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 🔥 ALERTAS DINÁMICAS -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alert-container">
+          {% for category, message in messages %}
+            <div class="alert {{ category }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="admin-container">
+        <h1 style="margin-bottom: 30px; font-weight: 900;">
+            Control 
+            <span style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                TalkIn
+            </span>
+        </h1>
+
+        <div class="action-card">
+            <h2>Ajuste rápido de puntos</h2>
+            <form action="/admin/update" method="POST" class="form-grid">
+                <input type="email" name="correo_usuario" placeholder="correo@ejemplo.com" required>
+                <input type="number" name="cantidad" value="50" required>
+                <div style="display: flex; gap: 8px;">
+                    <button type="submit" name="accion" value="sumar" class="btn btn-add">SUMAR</button>
+                    <button type="submit" name="accion" value="restar" class="btn btn-sub">RESTAR</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="action-card" style="border-left: 5px solid var(--accent);">
+            <h2>Redención Presencial</h2>
+            <form action="/admin/redimir" method="POST" class="form-grid">
+                <input type="email" name="correo_usuario" placeholder="Correo del usuario" required>
+                <input type="number" name="producto_id" placeholder="ID del Premio" required>
+                <button type="submit" class="btn btn-redeem">PROCESAR CANJE</button>
+            </form>
+        </div>
+
+        <div class="table-card">
+            <h2>Usuarios Registrados</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Correo</th>
+                        <th>Estado Bono</th>
+                        <th>Puntaje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in usuarios %}
+                    <tr>
+                        <td><b>{{ u.nombres }}</b></td>
+                        <td>{{ u.correo_usuario }}</td>
+                        <td>
+                            {% if u.bono_reclamado == 1 %}
+                                <span class="status text-success">✓ INSCRITO</span>
+                            {% else %}
+                                <span class="status" style="color: #bbb;">PENDIENTE</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="pts-badge">{{ u.puntos }} PTS</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-card">
+            <h2 style="color: var(--accent);">Inventario de Premios</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Marca</th>
+                        <th>Producto</th>
+                        <th>Valor</th>
+                        <th>Stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in productos %}
+                    <tr>
+                        <td><span class="id-number">{{ p.id_producto }}</span></td>
+                        <td><b>{{ p.marca }}</b></td>
+                        <td>{{ p.nombre_producto }}</td>
+                        <td><span class="pts-badge" style="background: var(--accent);">{{ p.puntos_requeridos }} PTS</span></td>
+                        <td>
+                            <span class="stock-badge {% if p.cantidad_actual < 5 %}low-stock{% endif %}">
+                                {{ p.cantidad_actual }} / {{ p.cantidad_inicial }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 🔥 AUTO OCULTAR ALERTAS -->
+    <script>
+    setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(el => {
+            el.style.opacity = '0';
+            setTimeout(() => el.remove(), 300);
+        });
+    }, 3000);
+    </script>
+    
+
+</body>
+</html>

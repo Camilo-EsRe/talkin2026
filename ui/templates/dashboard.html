@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TalkIn 2026 | Dashboard Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @media (max-width: 768px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+        :root {
+            --primary-gradient: linear-gradient(135deg, #ff4fa3, #ff8a65, #ffd54f, #8bc34a);
+            --dark: #1a1c1e;
+            --glass: rgba(255, 255, 255, 0.9);
+            --accent: #ff8a65;
+            --bg: #f8f9fc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        body { background: var(--bg); color: var(--dark); overflow-x: hidden; }
+
+        /* Background Elements */
+        .bg-blur { position: fixed; width: 50vw; height: 50vw; border-radius: 50%; filter: blur(100px); opacity: 0.08; z-index: -1; animation: move 20s infinite alternate; }
+        .bg-blur.p1 { background: #ff4fa3; top: -10%; left: -10%; }
+        .bg-blur.p2 { background: #8bc34a; bottom: -10%; right: -10%; animation-delay: -5s; }
+        @keyframes move { from { transform: translate(0,0); } to { transform: translate(100px, 50px); } }
+
+        /* Navbar */
+        nav { padding: 20px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: rgba(248, 249, 252, 0.8); backdrop-filter: blur(15px); z-index: 1000; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .logo { width: 120px; transition: 0.3s; }
+        .user-status { display: flex; align-items: center; gap: 15px; font-weight: 600; font-size: 0.9rem; }
+        .pts-pill { background: var(--dark); color: #fff; padding: 6px 15px; border-radius: 50px; transition: 0.3s; }
+
+        /* Hero */
+        .hero { padding: 100px 10% 60px; text-align: center; max-width: 1200px; margin: 0 auto; }
+        .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.1; margin-bottom: 25px; letter-spacing: -1px; }
+        .gradient-text { background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 1.2rem; color: #666; max-width: 800px; margin: 0 auto 40px; }
+
+        /* Botón Premium (Ajuste para estado Inscrito) */
+        .btn-premium {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 18px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(255, 79, 163, 0.2);
+        }
+        .btn-premium:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(255, 79, 163, 0.3); }
+        
+        /* Modificación solicitada: Estilo para botón cuando ya está inscrito */
+        .btn-premium:disabled {
+            background: var(--dark);
+            color: rgba(255, 255, 255, 0.8);
+            cursor: default;
+            box-shadow: none;
+            transform: none;
+            opacity: 1;
+        }
+
+        /* Container & Headers */
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 5%; }
+        .section-header { margin-bottom: 40px; }
+        .section-header h2 { font-size: 2rem; font-weight: 800; display: flex; align-items: center; gap: 15px; }
+        .section-header h2::after { content: ""; height: 2px; flex: 1; background: #eee; }
+
+        /* Valla Publicitaria */
+        .promo-banner { 
+            background: #fff; border-radius: 30px; padding: 50px; margin-bottom: 60px; 
+            box-shadow: 0 15px 45px rgba(0,0,0,0.04); border: 1px solid #f0f0f0;
+            display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 40px; 
+            align-items: center; position: relative; overflow: hidden;
+        }
+        .promo-content h3 { font-size: 1.8rem; font-weight: 800; margin-bottom: 15px; }
+        .benefit-pills { display: flex; flex-direction: column; gap: 12px; margin: 25px 0; }
+        .benefit-pill { 
+            background: var(--primary-gradient); color: white; padding: 12px 20px; 
+            border-radius: 50px; font-weight: 700; font-size: 0.9rem; width: fit-content;
+        }
+        .talleres-info { border-left: 3px solid #eee; padding-left: 20px; margin-top: 20px; }
+        .talleres-title { font-weight: 800; color: var(--accent); text-transform: uppercase; font-size: 0.8rem; margin-bottom: 10px; }
+        .talleres-list { list-style: none; font-size: 0.9rem; line-height: 1.6; }
+        .talleres-list b { color: var(--dark); }
+        .promo-right { text-align: center; }
+        .qr-card { background: #fdfdfd; padding: 20px; border-radius: 20px; display: inline-block; border: 1px solid #eee; position: relative; }
+        .qr-card img { width: 130px; margin-bottom: 10px; border-radius: 10px; }
+        .gratis-badge { position: absolute; top: -15px; right: -15px; background: #ffd54f; padding: 8px 15px; border-radius: 50px; font-weight: 900; transform: rotate(15deg); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+
+        /* Speakers Grid */
+        .speakers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; padding: 20px 0; }
+        .speaker-card { background: #fff; border-radius: 30px; overflow: hidden; position: relative; border: 1px solid rgba(0,0,0,0.05); transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1); cursor: pointer; }
+        .speaker-card:hover { transform: translateY(-15px) scale(1.02); box-shadow: 0 30px 60px rgba(0,0,0,0.12); border-color: var(--accent); }
+        .speaker-img-container { position: relative; height: 320px; overflow: hidden; }
+        .speaker-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; object-position: center; }
+        .speaker-card:hover .speaker-img { transform: scale(1.1); }
+        .speaker-info { padding: 25px; position: relative; background: #fff; z-index: 3; border-top: 1px solid #f5f5f5; }
+        .speaker-info p { background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+        .speaker-info h3 { font-size: 1.1rem; font-weight: 800; color: var(--dark); }
+
+        .schedule-container { background: #fff; border-radius: 30px; padding: 40px; border: 1px solid #eee; margin-bottom: 60px; }
+        .schedule-tabs { display: flex; gap: 10px; margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .tab-btn { padding: 12px 25px; border-radius: 12px; border: none; background: #f5f5f5; font-weight: 700; cursor: pointer; transition: 0.3s; color: #888; }
+        .tab-btn.active { background: var(--dark); color: #fff; }
+        
+        .schedule-content { display: none; }
+        .schedule-content.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .schedule-item { display: flex; align-items: center; gap: 20px; padding: 20px; border-bottom: 1px solid #f9f9f9; transition: 0.3s; }
+        .schedule-item:last-child { border-bottom: none; }
+        .schedule-item:hover { background: #fcfcfc; padding-left: 30px; }
+        .time-box { min-width: 140px; font-weight: 800; color: var(--accent); font-size: 0.9rem; }
+        .activity-info h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+        .activity-info p { font-size: 0.85rem; color: #888; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+        .tag-taller { background: #e3f2fd; color: #1976d2; padding: 4px 10px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; margin-left: 10px; vertical-align: middle; }
+
+        /* --- Recompensas Interactivas --- */
+        #prizes-panel { display: none; opacity: 0; transform: translateY(50px); transition: 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        #prizes-panel.active { display: block; opacity: 1; transform: translateY(0); }
+        
+        .prize-tier { margin-bottom: 50px; }
+        .tier-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 25px; color: #888; text-transform: uppercase; letter-spacing: 2px; display: flex; align-items: center; gap: 15px; }
+        .tier-title::after { content: ""; height: 1px; flex: 1; background: #eee; }
+        
+        .prize-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .prize-card { background: #fff; padding: 30px; border-radius: 25px; border: 1px solid #eee; position: relative; transition: all 0.3s ease; overflow: hidden; cursor: pointer; }
+        .prize-card:hover { border-color: var(--accent); transform: translateY(-5px) scale(1.02); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .prize-card:active { transform: scale(0.98); }
+
+        /* Modificación solicitada: Estilos para disponibilidad de premios */
+        .prize-card.out-of-stock {
+            opacity: 0.6;
+            filter: grayscale(0.8);
+            cursor: not-allowed;
+        }
+        .availability-badge {
+            float: right;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        .status-available { background: #e8f5e9; color: #2e7d32; }
+        .status-low { background: #fff3e0; color: #ef6c00; }
+        .status-exhausted { background: #ffebee; color: #c62828; }
+        
+        .prize-card .brand { font-weight: 800; font-size: 0.75rem; text-transform: uppercase; color: var(--accent); letter-spacing: 1px; margin-bottom: 5px; display: block; }
+        .prize-card h4 { font-size: 1.1rem; color: var(--dark); line-height: 1.3; margin-bottom: 15px; }
+        .pts-badge { position: absolute; bottom: 20px; right: 20px; font-weight: 900; color: var(--dark); background: #f0f0f0; padding: 6px 14px; border-radius: 12px; font-size: 0.85rem; }
+        .prize-card:hover .pts-badge { background: var(--dark); color: #fff; }
+
+        .tap-hint { display: block; font-size: 0.7rem; color: #bbb; margin-top: 10px; font-weight: 600; text-transform: uppercase; }
+
+        @media (max-width: 1100px) { .speakers-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .speakers-grid { grid-template-columns: 1fr; } .promo-banner { grid-template-columns: 1fr; padding: 30px; } }
+    </style>
+</head>
+<body>
+
+    <div class="bg-blur p1"></div>
+    <div class="bg-blur p2"></div>
+
+    <nav>
+        <img src="{{ url_for('static', filename='LOGO_TALKIN.PNG.PNG') }}" class="logo">
+        <div class="user-status">
+            <span>Hola, {{ user.nombres }}</span> 
+            <div class="pts-pill" id="nav-pts">{{ user.puntos }} PTS</div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <h1>“Todos dicen que quieren emprender… pero pocos saben por dónde empezar. <span class="gradient-text">TalkIn es ese punto de partida.</span>”</h1>
+            <p>Conectamos la academia, el emprendimiento y la empresa en un espacio experiencial único en EAFIT.</p>
+            <div class="cta-container">
+                <button onclick="unlockRewards()" class="btn-premium" id="main-cta">
+                    {% if user.bono_reclamado == 1 %}✨ Ya estás inscrito{% else %}Inscribirme ahora{% endif %}
+                </button>
+            </div>
+        </section>
+
+        <section class="container">
+            <div class="promo-banner">
+                <div class="promo-content">
+                    <h3>¿Qué encontrarás en TalkIn?</h3>
+                    <div class="benefit-pills">
+                        <div class="benefit-pill">Curso exclusivo con StartCo</div>
+                        <div class="benefit-pill">12 horas de formación virtual</div>
+                        <div class="benefit-pill">Obtenlo asistiendo a charlas y talleres</div>
+                    </div>
+                    <div class="talleres-info">
+                        <p class="talleres-title">Talleres</p>
+                        <ul class="talleres-list">
+                            <li>📍 <b>Pilates:</b> Pilates Core</li>
+                            <li>📍 <b>Charla:</b> AMA Bake</li>
+                            <li>📍 <b>Perfumes</b> SMA Fragancias</li>
+                            <li>📍 <b>Baile</b> No One Dance</li>
+                            <li>📍 <b>Yoga</b> EYOWA</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="promo-right">
+                    <div class="qr-card">
+    <div class="gratis-badge">¡GRATIS!</div>
+    <a href="https://www.instagram.com/clubin.eafit?igsh=MTI5dHd6NHQ1NTJncw==" target="_blank" rel="noopener noreferrer">
+        <img src="{{ url_for('static', filename='QR_TALKIN.jpeg') }}" 
+             alt="Registro QR" 
+             style="cursor: pointer; transition: transform 0.3s ease;"
+             onmouseover="this.style.transform='scale(1.05)'"
+             onmouseout="this.style.transform='scale(1)'">
+    </a>
+    <p style="font-size: 0.75rem; font-weight: 800; color: #888; margin-top: 10px;">PULSA PARA MÁS INFO</p>
+</div>
+                    <p style="margin-top: 20px; font-weight: 700; font-size: 0.9rem;">Todas las IDEAS que hoy ADMIRAS empezaron siendo solo una CONVERSACIÓN</p>
+                </div>
+            </div>
+            <div class="section-header"><h2>Agenda del Evento</h2></div>
+            <div class="schedule-container">
+                <div class="schedule-tabs">
+                    <button class="tab-btn active" onclick="openTab(event, 'day1')">JUEVES 16 ABRIL</button>
+                    <button class="tab-btn" onclick="openTab(event, 'day2')">VIERNES 17 ABRIL</button>
+                </div>
+
+                <div id="day1" class="schedule-content active">
+                    <div class="schedule-item">
+                        <div class="time-box">10:00 AM - 11:00 AM</div>
+                        <div class="activity-info">
+                            <h4>Pilates Core <span class="tag-taller">TALLER</span></h4>
+                            <p>Bienestar y Enfoque</p>
+                        </div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="time-box">01:30 PM - 02:30 PM</div>
+                        <div class="activity-info">
+                            <h4>Marca Personal: Kevin Zapata y Felipe Pavas</h4>
+                            <p>Action Black</p>
+                        </div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="time-box">02:30 PM - 03:30 PM</div>
+                        <div class="activity-info">
+                            <h4>Diomar García</h4>
+                            <p>DG Eventos</p>
+                        </div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="time-box">03:30 PM - 04:30 PM</div>
+                        <div class="activity-info">
+                            <h4>Perfumes SMA Fragancias <span class="tag-taller">TALLER</span></h4>
+                            <p>Experiencia Sensorial</p>
+                        </div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="time-box">04:30 PM - 05:30 PM</div>
+                        <div class="activity-info">
+                            <h4>Tortas AMA BAKE <span class="tag-taller">TALLER</span></h4>
+                            <p>Emprendimiento Gastronómico</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="day2" class="schedule-content">
+                    <div class="schedule-item">
+                        <div class="time-box">10:00 AM - 11:00 AM</div>
+                        <div class="activity-info">
+                            <h4>Pilates <span class="tag-taller">TALLER</span></h4>
+                            <p>Activación Mañana</p>
+                        </div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="time-box">11:00 AM - 12:00 PM</div>
+                        <div class="activity-info">
+                            <h4>Baile One Dance <span class="tag-taller">TALLER</span></h4>
+                            <p>Ritmo y Movimiento</p>
+                        </div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="time-box">01:30 PM - 02:30 PM</div>
+                        <div class="activity-info">
+                            <h4>Marca Personal: Camilo Gaviria</h4>
+                            <p>Influencia y Estrategia</p>
+                        </div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="time-box">02:30 PM - 03:30 PM</div>
+                        <div class="activity-info">
+                            <h4>Marca: Bryan Molina Y/OUT</h4>
+                            <p>Innovación de Marca</p>
+                        </div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="time-box">04:30 PM - 05:30 PM</div>
+                        <div class="activity-info">
+                            <h4>Yoga Eyowa <span class="tag-taller">TALLER</span></h4>
+                            <p>Cierre y Relajación</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="container">
+            <div class="section-header"><h2>Ponentes Confirmados</h2></div>
+            <div class="speakers-grid">
+                <div class="speaker-card">
+                    <div class="speaker-img-container">
+                        <img src="{{ url_for('static', filename='diomargarcia.png') }}" class="speaker-img" alt="Ponente TalkIn">
+                    </div>
+                    <div class="speaker-info">
+                        <p>Fundador DG Eventos</p>
+                        <h3>Diomar García</h3>
+                    </div>
+                </div>
+                <div class="speaker-card">
+                    <div class="speaker-img-container">
+                        <img src="{{ url_for('static', filename='kevinyfelipe.png') }}" class="speaker-img" alt="Ponente TalkIn">
+                    </div>
+                    <div class="speaker-info">
+                        <p>CEO Action Black</p>
+                        <h3>Kevin Zapata y Felipe Pavas</h3>
+                    </div>
+                </div>
+                <div class="speaker-card">
+                    <div class="speaker-img-container">
+                        <img src="{{ url_for('static', filename='bryanmolina.png') }}" class="speaker-img" alt="Ponente TalkIn">
+                    </div>
+                    <div class="speaker-info">
+                        <p>Y/OUT</p>
+                        <h3>Bryan Molina</h3>
+                    </div>
+                </div>
+                <div class="speaker-card">
+                    <div class="speaker-img-container">
+                        <img src="{{ url_for('static', filename='camilogaviria.png') }}" class="speaker-img" alt="Ponente TalkIn">
+                    </div>
+                    <div class="speaker-info">
+                        <p>Midiostepague</p>
+                        <h3>Camilo Gaviria</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="prizes-panel" class="container" {% if user.bono_reclamado == 1 %}style="display: block; opacity: 1; transform: translateY(0);"{% endif %}>
+            <div class="section-header"><h2>Catálogo de Recompensas</h2></div>
+            
+            <div class="prize-tier">
+                <div class="tier-title">🎁 Redime tus puntos</div>
+                <div class="prize-grid">
+    {% for p in productos %}
+    <div class="prize-card {% if p.cantidad_actual <= 0 %}out-of-stock{% endif %}" 
+         onclick="{% if p.cantidad_actual > 0 %}alertRedencion(){% else %}alert('Este producto se encuentra agotado por el momento.'){% endif %}">
+        
+        <span class="availability-badge 
+            {% if p.cantidad_actual <= 0 %}status-exhausted
+            {% elif p.cantidad_actual < 5 %}status-low
+            {% else %}status-available{% endif %}">
+            
+            {% if p.cantidad_actual <= 0 %}
+                Agotado
+            {% elif p.cantidad_actual < 5 %}
+                ¡Últimas {{ p.cantidad_actual }}!
+            {% else %}
+                Disponible
+            {% endif %}
+        </span>
+
+        <span class="brand" style="font-weight: 800; font-size: 0.75rem; text-transform: uppercase; color: var(--accent);">{{ p.marca }}</span>
+        <h4 style="font-size: 1.1rem; color: var(--dark); margin: 5px 0 15px;">{{ p.nombre_producto }}</h4>
+        <span class="pts-badge">{{ p.puntos_requeridos }} PTS</span>
+        
+        <span class="tap-hint">
+            {% if p.cantidad_actual > 0 %}
+                CLICK PARA REDIMIR
+            {% else %}
+                SIN STOCK
+            {% endif %}
+        </span>
+    </div>
+    {% endfor %}
+</div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="padding: 60px 5%; text-align: center; border-top: 1px solid #eee;">
+        <p style="font-size: 0.8rem; color: #aaa; letter-spacing: 2px;">© 2026 TALKIN EAFIT | Hecho por CERIX con mucho amor.</p>
+    </footer>
+
+    
+    <script>
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("schedule-content");
+            for (i = 0; i < tabcontent.length; i++) { tabcontent[i].style.display = "none"; tabcontent[i].classList.remove("active"); }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) { tablinks[i].classList.remove("active"); }
+            document.getElementById(tabName).style.display = "block";
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+        function alertRedencion() {
+            alert("📍 ¡Información Importante!\n\nPara redimir tus puntos y reclamar este premio, dirígete directamente a la zona de 'Sorteos y Experiencias' dentro del evento.");
+        }
+
+        function unlockRewards() {
+            const navPts = document.getElementById('nav-pts');
+            const btn = document.getElementById('main-cta');
+            const panel = document.getElementById('prizes-panel');
+
+            fetch('/reclamar_bono', { 
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    navPts.innerHTML = data.puntos + " PTS";
+                    navPts.style.background = "#8bc34a";
+                    btn.innerHTML = "✨ ¡Inscripción Exitosa!";
+                    btn.style.background = "#1a1c1e";
+                    btn.disabled = true;
+                    panel.style.display = 'block';
+                    setTimeout(() => {
+                        panel.classList.add('active');
+                        window.scrollTo({ top: panel.offsetTop - 100, behavior: 'smooth' });
+                    }, 100);
+                } else {
+                    alert(data.message);
+                    panel.style.display = 'block';
+                    panel.classList.add('active');
+                    btn.disabled = true;
+                    btn.innerHTML = "✨ Ya estás inscrito";
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    </script>
+</body>
+</html>
